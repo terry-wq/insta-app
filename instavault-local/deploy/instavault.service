@@ -1,0 +1,47 @@
+# ==============================================================================
+# InstaVault Local - systemd Service Unit (Linux Production)
+# Install path assumption: /opt/instavault-local
+#
+# Setup commands:
+#   sudo cp deploy/instavault.service /etc/systemd/system/instavault.service
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable instavault.service
+#   sudo systemctl start instavault.service
+#   sudo journalctl -u instavault.service -f
+# ==============================================================================
+
+[Unit]
+Description=InstaVault Local - Self-Hosted Instagram Media Archiver
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=instavault
+Group=instavault
+WorkingDirectory=/opt/instavault-local
+EnvironmentFile=/opt/instavault-local/.env
+Environment="PYTHONPATH=/opt/instavault-local/backend"
+Environment="PYTHONUNBUFFERED=1"
+
+# IMPORTANT: Keep workers=1 when using embedded APScheduler + in-memory bot lock
+# so scheduled jobs and instagrapi session state are not duplicated across processes.
+ExecStart=/opt/instavault-local/backend/.venv/bin/uvicorn app.main:app \
+    --host 0.0.0.0 \
+    --port 8000 \
+    --workers 1 \
+    --proxy-headers \
+    --forwarded-allow-ips="*"
+
+Restart=always
+RestartSec=10
+TimeoutStopSec=30
+
+# Security & Resource Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/opt/instavault-local/storage
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,6 @@
+{
+  "name": "InstaVault Local",
+  "description": "Self-hosted Instagram Stories, Posts, and Reels archiver and live viewer powered by FastAPI and React.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
